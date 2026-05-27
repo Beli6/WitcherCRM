@@ -1,341 +1,70 @@
-export default function CRMIAPlatform() {
-  const stages = [
-    'Novo Lead',
-    'Contato Iniciado',
-    'Qualificado',
-    'Negociação',
-    'Fechado'
-  ];
+# Witcher CRM
 
-  const leads = [
-    {
-      id: 1,
-      name: 'Carlos Henrique',
-      stage: 'Novo Lead',
-      source: 'Instagram Ads',
-      sla: '3 min restantes',
-      temperature: 'Quente'
-    },
-    {
-      id: 2,
-      name: 'Fernanda Lima',
-      stage: 'Qualificado',
-      source: 'Marketplace',
-      sla: '10 min restantes',
-      temperature: 'Morno'
-    },
-    {
-      id: 3,
-      name: 'Julio César',
-      stage: 'Negociação',
-      source: 'Google Ads',
-      sla: '2h restantes',
-      temperature: 'Muito Quente'
-    }
-  ];
+CRM imobiliário construído com React, TypeScript e Vite.
 
-  const automationExamples = [
-    'Lead entrou → IA envia mensagem automática',
-    'Lead sem resposta por 30 min → Reativação automática',
-    'Lead clicou no link 3x → Prioridade máxima',
-    'Lead avançou no funil → Criar tarefa para corretor'
-  ];
+## Desenvolvimento local
 
-  const aiSuggestions = [
-    'Cliente demonstrou interesse alto. Sugestão: enviar prova social.',
-    'Melhor horário para contato: entre 19h e 22h.',
-    'Lead veio de campanha com alta conversão.',
-    'Probabilidade estimada de fechamento: 72%.'
-  ];
+```bash
+npm install
+npm run dev
+```
 
-  return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-4xl font-bold">CRM IA Operacional</h1>
-          <p className="text-zinc-400 mt-2">
-            Plataforma integrada de CRM, IA, automação e marketing.
-          </p>
-        </div>
+`npm run build` compila e gera a versão de produção; `npm run lint` executa o Oxlint.
 
-        <div className="flex gap-3">
-          <button className="bg-white text-black px-4 py-2 rounded-2xl font-semibold hover:opacity-90 transition">
-            Novo Lead
-          </button>
+## Supabase
 
-          <button className="bg-zinc-800 px-4 py-2 rounded-2xl hover:bg-zinc-700 transition">
-            Configurações
-          </button>
-        </div>
-      </div>
+O modo sem Supabase é apenas uma demonstração local. Para autenticação, equipes, solicitações de acesso e configurações compartilhadas:
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-zinc-900 rounded-3xl p-5 border border-zinc-800">
-          <p className="text-zinc-400">Leads Hoje</p>
-          <h2 className="text-3xl font-bold mt-2">184</h2>
-        </div>
+1. Crie um projeto Supabase e copie `.env.example` para `.env.local`.
+2. Preencha `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_SUPABASE_ORGANIZATION_ID` (o ID é usado para registrar solicitações antes do primeiro login).
+3. Configure e publique a migração:
 
-        <div className="bg-zinc-900 rounded-3xl p-5 border border-zinc-800">
-          <p className="text-zinc-400">Conversão</p>
-          <h2 className="text-3xl font-bold mt-2">21%</h2>
-        </div>
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref SEU_PROJECT_REF
+   npx supabase db push
+   ```
 
-        <div className="bg-zinc-900 rounded-3xl p-5 border border-zinc-800">
-          <p className="text-zinc-400">SLA Médio</p>
-          <h2 className="text-3xl font-bold mt-2">4min</h2>
-        </div>
+4. Antes de inicializar a organização, cadastre no SQL Editor do Supabase o e-mail do primeiro Executivo autorizado:
 
-        <div className="bg-zinc-900 rounded-3xl p-5 border border-zinc-800">
-          <p className="text-zinc-400">ROI Campanhas</p>
-          <h2 className="text-3xl font-bold mt-2">312%</h2>
-        </div>
-      </div>
+   ```sql
+   insert into public.bootstrap_admin_allowlist (email)
+   values ('admin@seudominio.com');
+   ```
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-        <div className="lg:col-span-3 bg-zinc-900 rounded-3xl p-6 border border-zinc-800 overflow-auto">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold">Funil de Vendas</h2>
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              Personalizar Funil
-            </button>
-          </div>
+5. Inicie a aplicação, entre com essa conta (e-mail/senha ou Google) e inicialize a organização. Copie o ID da organização criada para `VITE_SUPABASE_ORGANIZATION_ID` e reinicie o Vite.
+6. Configure Google OAuth no painel do Supabase, incluindo a URL de callback exibida nas configurações de autenticação.
+7. Configure os segredos e publique as Edge Functions:
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 min-w-[1100px]">
-            {stages.map((stage) => (
-              <div key={stage} className="bg-zinc-950 rounded-2xl p-4 border border-zinc-800 min-h-[420px]">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-lg">{stage}</h3>
-                  <span className="text-xs bg-zinc-800 px-2 py-1 rounded-full">
-                    {leads.filter((lead) => lead.stage === stage).length}
-                  </span>
-                </div>
+   ```bash
+   npx supabase secrets set APP_URL=https://seu-dominio.com
+   npx supabase functions deploy approve-access-request
+   npx supabase functions deploy manage-team-user
+   npx supabase functions deploy validate-property-media
+   ```
 
-                <div className="space-y-4">
-                  {leads
-                    .filter((lead) => lead.stage === stage)
-                    .map((lead) => (
-                      <div
-                        key={lead.id}
-                        className="bg-zinc-900 border border-zinc-700 rounded-2xl p-4 hover:border-white transition cursor-pointer"
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-semibold">{lead.name}</h4>
-                          <span className="text-xs bg-zinc-800 px-2 py-1 rounded-full">
-                            {lead.temperature}
-                          </span>
-                        </div>
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` devem existir somente como segredos no ambiente Supabase. Nunca coloque a service-role key em variáveis `VITE_*` nem no navegador.
 
-                        <p className="text-sm text-zinc-400 mb-2">
-                          Origem: {lead.source}
-                        </p>
+## Escopo conectado
 
-                        <div className="bg-zinc-800 rounded-xl px-3 py-2 text-sm">
-                          SLA: {lead.sla}
-                        </div>
+Com Supabase configurado, login, solicitação/aprovação de acesso, perfis, equipes e configurações administrativas usam o banco e políticas RLS; criação/edição de usuário passa pela Edge Function `manage-team-user`, que envia convite por e-mail.
 
-                        <div className="mt-4 flex gap-2 flex-wrap">
-                          <button className="bg-white text-black px-3 py-1 rounded-lg text-sm font-semibold">
-                            Abrir
-                          </button>
+Os cadastros de imóveis, clientes e negociações usam o banco quando Supabase está configurado. Registros que existiam apenas no `localStorage` não são importados automaticamente; exporte-os/registre-os novamente após configurar o projeto.
 
-                          <button className="bg-zinc-800 px-3 py-1 rounded-lg text-sm">
-                            IA
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+A fila de qualidade/publicação usa o banco. A migração `202612020002_admin_operations_quality.sql` exige 15 fotos e 1 vídeo validados, guarda decisões por versão, invalida a aprovação quando dados essenciais ou mídia mudam e bloqueia a mudança para `published` sem aprovação atual. A Edge Function `validate-property-media` confere a assinatura dos arquivos enviados antes de os considerar válidos.
 
-        <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold">IA Comercial</h2>
-            <div className="w-3 h-3 rounded-full bg-green-500" />
-          </div>
+No cadastro/edição do imóvel há uma galeria para envio múltiplo e arrastar-e-soltar, prévia de fotos/vídeos, progresso por arquivo, reordenação e capa, substituição, exclusão e detecção de duplicados por SHA-256. A mídia fica em um bucket privado do Supabase Storage; limites de tipo e tamanho também são aplicados no bucket.
 
-          <div className="space-y-4">
-            {aiSuggestions.map((item, index) => (
-              <div
-                key={index}
-                className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-sm text-zinc-300"
-              >
-                {item}
-              </div>
-            ))}
-          </div>
+O cadastro de um imóvel libera a galeria de mídia depois que os dados básicos são salvos. A migração `202612030001_verified_profiles_media_access.sql` restringe a leitura da mídia às permissões do imóvel, exige e-mail confirmado ou identidade Google verificada para operações autenticadas e cria o bucket privado de fotos de perfil. Nome, e-mail, telefone e foto podem ser vistos por membros da mesma imobiliária; cada usuário pode alterar a própria foto no botão de perfil.
 
-          <div className="mt-6">
-            <textarea
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 min-h-[140px] outline-none"
-              placeholder="Digite instruções para a IA..."
-            />
+O primeiro acesso apresenta um guia das abas e ações principais. A conclusão fica salva no perfil Supabase e não volta a aparecer; no modo local de demonstração, a preferência fica salva neste navegador. Para usar confirmação por e-mail, mantenha a confirmação de e-mail habilitada nas configurações de autenticação do Supabase. O login Google exige configurar o provedor no painel e a URL de callback.
 
-            <button className="w-full mt-4 bg-white text-black py-3 rounded-2xl font-semibold hover:opacity-90 transition">
-              Executar Automação
-            </button>
-          </div>
-        </div>
-      </div>
+As Edge Functions usam a versão exata `@supabase/supabase-js@2.120.0` no import remoto, em alinhamento com a versão travada no `package-lock.json`.
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold">Cadastro de Clientes</h2>
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              Novo Cadastro
-            </button>
-          </div>
+O botão “Publicar no site” registra a autorização de publicação no banco. Ele **não publica nem sincroniza** com um site, portal ou endpoint XML/API: cada canal externo exige uma integração implementada, credenciais e homologação próprias.
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input
-              className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 outline-none"
-              placeholder="Nome"
-            />
+O módulo de Filas usa a migração `202612020003_distribution_queues.sql`. Ela persiste filas, membros e equipes, presença/check-in, filtros por origem e bairro, horários, prioridades, estratégias (rodízio, peso, menor carga e manual), ofertas com aceite, tentativas e auditoria. Leads criados na aba Clientes acionam as filas automáticas compatíveis; a ação manual de distribuição e a recusa de uma oferta também passam pelo motor SQL, que valida disponibilidade, limites, exclusões, elegibilidade e contingência.
 
-            <input
-              className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 outline-none"
-              placeholder="Telefone"
-            />
+Ofertas com prazo são reprocessadas quando um administrador usa “Processar expiradas” na tela Filas; a migração não instala um agendador Supabase, então o vencimento ainda não é processado em segundo plano sem atividade na aplicação. A primeira versão do motor cobre apenas leads/negociações e canais registrados como origem do lead. Filas de imóveis e mensagens, integrações reais de WhatsApp/IA, gatilhos de SLA/etapa, histórico visual detalhado, prioridade por cliente recorrente/dono do imóvel e publicação de canais externos continuam pendentes. Não são apresentados como ativos.
 
-            <input
-              className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 outline-none"
-              placeholder="Email"
-            />
-
-            <input
-              className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 outline-none"
-              placeholder="Origem do Lead"
-            />
-          </div>
-
-          <textarea
-            className="w-full mt-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-4 min-h-[140px] outline-none"
-            placeholder="Observações do cliente"
-          />
-
-          <button className="mt-4 bg-white text-black px-6 py-3 rounded-2xl font-semibold hover:opacity-90 transition">
-            Salvar Cliente
-          </button>
-        </div>
-
-        <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-semibold">Automações</h2>
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              Criar Regra
-            </button>
-          </div>
-
-          <div className="space-y-4">
-            {automationExamples.map((automation, index) => (
-              <div
-                key={index}
-                className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between"
-              >
-                <span>{automation}</span>
-
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="text-sm text-zinc-400">Ativo</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-semibold">Central de Mensagens</h2>
-
-          <div className="flex gap-2">
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              WhatsApp
-            </button>
-
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              Instagram
-            </button>
-
-            <button className="bg-zinc-800 px-4 py-2 rounded-xl hover:bg-zinc-700 transition">
-              Email
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-zinc-950 rounded-2xl border border-zinc-800 p-4 h-[400px] overflow-auto">
-            <h3 className="font-semibold mb-4">Conversas</h3>
-
-            <div className="space-y-3">
-              {['Carlos Henrique', 'Fernanda Lima', 'Julio César'].map((name, index) => (
-                <div
-                  key={index}
-                  className="bg-zinc-900 rounded-xl p-3 border border-zinc-800 hover:border-white transition cursor-pointer"
-                >
-                  <p className="font-medium">{name}</p>
-                  <p className="text-sm text-zinc-400 truncate">
-                    Última mensagem enviada...
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 bg-zinc-950 rounded-2xl border border-zinc-800 p-4 flex flex-col h-[400px]">
-            <div className="flex-1 overflow-auto space-y-4 mb-4">
-              <div className="bg-zinc-800 rounded-2xl p-4 max-w-[70%]">
-                Olá, tenho interesse no produto.
-              </div>
-
-              <div className="bg-white text-black rounded-2xl p-4 max-w-[70%] ml-auto">
-                Perfeito. Posso te mostrar os detalhes e o link com a oferta atual.
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <input
-                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 outline-none"
-                placeholder="Digite uma mensagem"
-              />
-
-              <button className="bg-white text-black px-6 rounded-2xl font-semibold">
-                Enviar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8 bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-        <h2 className="text-2xl font-semibold mb-4">Arquitetura Recomendada</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div className="bg-zinc-950 rounded-2xl p-4 border border-zinc-800">
-            <h3 className="font-semibold mb-2">Frontend</h3>
-            <p className="text-zinc-400">
-              React + Next.js + TailwindCSS + Framer Motion.
-            </p>
-          </div>
-
-          <div className="bg-zinc-950 rounded-2xl p-4 border border-zinc-800">
-            <h3 className="font-semibold mb-2">Backend</h3>
-            <p className="text-zinc-400">
-              Node.js + Prisma + PostgreSQL + Redis.
-            </p>
-          </div>
-
-          <div className="bg-zinc-950 rounded-2xl p-4 border border-zinc-800">
-            <h3 className="font-semibold mb-2">IA</h3>
-            <p className="text-zinc-400">
-              OpenAI API + embeddings + automações contextuais.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+Agenda, mensagens, alertas e conversas com a ANA ainda usam dados locais/de demonstração. SLAs operacionais, automações reais e analytics de comunicação também dependem de implementação e conexão de seus serviços; as páginas de configuração não ativam integrações por si mesmas.

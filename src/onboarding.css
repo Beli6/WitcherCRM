@@ -1,0 +1,197 @@
+.auth-data-notice {
+  margin: 0;
+  color: #a49dab;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.auth-session-control {
+  max-width: min(680px, calc(100vw - 28px));
+}
+
+.auth-avatar-picker {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(168, 85, 247, .28);
+  border-radius: 50%;
+  background: rgba(168, 85, 247, .22);
+  color: #dabaff;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.auth-avatar-picker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.table-user-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-avatar-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.auth-profile-error {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  max-width: min(420px, calc(100vw - 28px));
+  border: 1px solid rgba(248, 113, 113, .3);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #21151b;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+.onboarding-guide {
+  position: fixed;
+  z-index: 95;
+  top: 78px;
+  right: 22px;
+  width: min(400px, calc(100vw - 28px));
+  border: 1px solid rgba(192, 132, 252, .38);
+  border-radius: 12px;
+  padding: 17px;
+  background: linear-gradient(145deg, #21182c, #15111c);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .48);
+  color: #ddd7e6;
+}
+
+.onboarding-guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #bba9ce;
+  font-size: 10px;
+}
+
+.onboarding-guide-top button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: #aaa4b3;
+}
+
+.onboarding-guide h2 {
+  margin: 7px 0;
+  font-family: Sora, Inter, sans-serif;
+  font-size: 18px;
+}
+
+.onboarding-guide > p {
+  margin: 0;
+  color: #aaa4b3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.onboarding-action {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  border: 1px solid rgba(216, 203, 241, .09);
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, .16);
+}
+
+.onboarding-action strong {
+  color: #d8b4fe;
+  font-size: 11px;
+}
+
+.onboarding-action span {
+  color: #aaa4b3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.onboarding-guide .onboarding-error {
+  margin-top: 10px;
+  color: #fca5a5;
+}
+
+.onboarding-guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.onboarding-guide-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.property-media-pending {
+  margin-top: 16px;
+  border: 1px dashed rgba(168, 85, 247, .35);
+  border-radius: 9px;
+  padding: 13px;
+  background: rgba(168, 85, 247, .035);
+}
+
+.property-media-pending strong {
+  color: #d8b4fe;
+  font-size: 11px;
+}
+
+.property-media-pending p {
+  margin: 5px 0 0;
+  color: #928b9d;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .onboarding-guide {
+    top: 72px;
+    right: 12px;
+  }
+
+  .auth-session-control {
+    right: 8px;
+    bottom: 8px;
+    gap: 7px;
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+}
