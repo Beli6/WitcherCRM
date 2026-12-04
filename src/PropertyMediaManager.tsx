@@ -16,7 +16,12 @@ type PropertyMedia = {
   url?: string
 }
 
-type Props = { propertyId: string; onChanged?: () => void }
+type Props = {
+  propertyId: string
+  onChanged?: () => void
+  initialFiles?: File[]
+  onInitialFilesProcessed?: () => void
+}
 
 const acceptedMimeTypes = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/avif',
@@ -32,7 +37,7 @@ function hashFile(file: File) {
   )
 }
 
-export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
+export default function PropertyMediaManager({ propertyId, onChanged, initialFiles = [], onInitialFilesProcessed }: Props) {
   const [media, setMedia] = useState<PropertyMedia[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -42,6 +47,7 @@ export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
   const [notice, setNotice] = useState('')
   const [replaceTarget, setReplaceTarget] = useState<PropertyMedia | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const initialFilesStarted = useRef(false)
 
   const loadMedia = useCallback(async () => {
     if (!supabase) { setLoading(false); return }
@@ -64,7 +70,11 @@ export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
   }, [loadMedia])
 
   const uploadFiles = async (files: FileList | File[], replacement?: PropertyMedia) => {
-    if (!supabase || busy) return
+    if (busy) return
+    if (!supabase) {
+      setError('Configure o Supabase para enviar e armazenar fotos e vídeos.')
+      return
+    }
     const batch = Array.from(files)
     if (!batch.length) return
     setBusy(true); setError(''); setNotice('')
@@ -146,6 +156,12 @@ export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
     }
   }
 
+  useEffect(() => {
+    if (initialFilesStarted.current || initialFiles.length === 0 || !supabase) return
+    initialFilesStarted.current = true
+    void uploadFiles(initialFiles).then(() => onInitialFilesProcessed?.())
+  }, [initialFiles, onInitialFilesProcessed])
+
   const makePrimary = async (item: PropertyMedia) => {
     if (!supabase) return
     setBusy(true); setError(''); setNotice('')
@@ -208,7 +224,6 @@ export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
     void reorder(photos.findIndex((item) => item.id === sourceId), photos.findIndex((item) => item.id === targetId))
   }
 
-  if (!supabase) return <div className="settings-error">Configure o Supabase para armazenar as mídias do imóvel.</div>
   const photos = media.filter((item) => item.media_type === 'photo')
   const videos = media.filter((item) => item.media_type === 'video')
   const validPhotos = photos.filter((item) => item.valid && item.processed).length
@@ -231,6 +246,7 @@ export default function PropertyMediaManager({ propertyId, onChanged }: Props) {
   }
 
   return <section className="property-media-manager">
+    {!supabase && <div className="settings-error" role="status">A seleção de arquivos está disponível, mas o envio e o armazenamento exigem configurar o Supabase.</div>}
     <header className="property-media-header">
       <div><p className="panel-label">Fotografias e vídeos</p><p className="panel-subtitle">A publicação exige 15 fotografias e 1 vídeo validados.</p></div>
       <div className="property-media-counts"><span>Fotos <strong>{validPhotos}/15</strong></span><span>Vídeos <strong>{validVideos}/1</strong></span></div>

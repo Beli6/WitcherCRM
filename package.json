@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:preview": "npx vercel",
+    "deploy": "npx vercel --prod"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

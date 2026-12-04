@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import UserTabAccessSettings from './UserTabAccessSettings'
+import SystemExecution from './SystemExecution'
 
 type Field = {
   key: string
@@ -66,6 +68,7 @@ const categories: SettingCategory[] = [
     page('investments', 'Investimentos', CircleDollarSign, 'Parâmetros de campanhas e orçamento por canal.', [{ key: 'monthlyBudget', label: 'Orçamento mensal', type: 'number' }, text('costCenter', 'Centro de custo'), text('campaignOwner', 'Responsável pelas campanhas')]),
   ]},
   { label: 'Sistema', icon: Code2, pages: [
+    page('execution', 'Execução do sistema', Code2, 'Auditoria integral restrita ao executivo autorizado.', []),
     page('resources', 'Recursos', Settings2, 'Controle de recursos habilitados para a organização.', [toggle('anaEnabled', 'Assistente ANA habilitada'), toggle('automationEnabled', 'Automações habilitadas'), toggle('auditEnabled', 'Auditoria habilitada')]),
     page('credentials', 'Credenciais', KeyRound, 'Status de credenciais. Segredos devem ser armazenados no servidor.', [text('credentialOwner', 'Responsável técnico'), text('rotationPolicy', 'Política de rotação'), toggle('requireSecretRotation', 'Exigir rotação periódica')]),
     page('advanced', 'Parâmetros avançados', Code2, 'Parâmetros técnicos não secretos da organização.', [text('timezone', 'Fuso horário'), text('locale', 'Localidade'), { key: 'apiRateLimit', label: 'Limite de API por minuto', type: 'number' }, toggle('maintenanceMode', 'Modo de manutenção')]),
@@ -530,20 +533,23 @@ export default function AdminSettings() {
             </tr>)}
           </tbody></table></div>}
         </section>}
-        {current.id === 'quality' ? <QualityDashboard /> : <form onSubmit={save}>
-          <div className="admin-settings-fields">{current.fields.map((field) => <label key={field.key} className={field.type === 'toggle' ? 'admin-setting-toggle' : ''}>
-            <span><strong>{field.label}</strong>{field.description && <small>{field.description}</small>}</span>
-            {field.type === 'toggle'
-              ? <input type="checkbox" checked={Boolean(values[field.key])} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.checked }))} />
-              : field.type === 'select'
-                ? <select value={String(values[field.key] || field.options?.[0] || '')} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.value }))}>{field.options?.map((option) => <option key={option}>{option}</option>)}</select>
-                : field.type === 'textarea'
-                  ? <textarea value={String(values[field.key] || '')} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.value }))} />
-                  : <input type={field.type} min={field.type === 'number' ? 0 : undefined} step={field.type === 'number' ? 'any' : undefined} value={String(values[field.key] ?? '')} disabled={current.id === 'images' && ['minimumPhotos', 'minimumVideos'].includes(field.key)} onChange={(event) => setValues((state) => ({ ...state, [field.key]: field.type === 'number' ? event.target.value === '' ? '' : Number(event.target.value) : event.target.value }))} />}
-          </label>)}</div>
-          {current.id === 'credentials' && <p className="quality-blocked"><KeyRound size={15} /> Não armazene chaves secretas nesta tela. Use Supabase Edge Function Secrets ou um cofre de segredos.</p>}
-          <footer className="admin-settings-footer"><span role="status">{saved}</span><button className="primary-button" disabled={saving || loading}>{saving ? 'Salvando…' : 'Salvar alterações'}</button></footer>
-        </form>}
+        {current.id === 'quality' ? <QualityDashboard /> : current.id === 'execution' ? <SystemExecution /> : <>
+          <form onSubmit={save}>
+            <div className="admin-settings-fields">{current.fields.map((field) => <label key={field.key} className={field.type === 'toggle' ? 'admin-setting-toggle' : ''}>
+              <span><strong>{field.label}</strong>{field.description && <small>{field.description}</small>}</span>
+              {field.type === 'toggle'
+                ? <input type="checkbox" checked={Boolean(values[field.key])} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.checked }))} />
+                : field.type === 'select'
+                  ? <select value={String(values[field.key] || field.options?.[0] || '')} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.value }))}>{field.options?.map((option) => <option key={option}>{option}</option>)}</select>
+                  : field.type === 'textarea'
+                    ? <textarea value={String(values[field.key] || '')} onChange={(event) => setValues((state) => ({ ...state, [field.key]: event.target.value }))} />
+                    : <input type={field.type} min={field.type === 'number' ? 0 : undefined} step={field.type === 'number' ? 'any' : undefined} value={String(values[field.key] ?? '')} disabled={current.id === 'images' && ['minimumPhotos', 'minimumVideos'].includes(field.key)} onChange={(event) => setValues((state) => ({ ...state, [field.key]: field.type === 'number' ? event.target.value === '' ? '' : Number(event.target.value) : event.target.value }))} />}
+            </label>)}</div>
+            {current.id === 'credentials' && <p className="quality-blocked"><KeyRound size={15} /> Não armazene chaves secretas nesta tela. Use Supabase Edge Function Secrets ou um cofre de segredos.</p>}
+            <footer className="admin-settings-footer"><span role="status">{saved}</span><button className="primary-button" disabled={saving || loading}>{saving ? 'Salvando…' : 'Salvar alterações'}</button></footer>
+          </form>
+          {current.id === 'permissions' && <UserTabAccessSettings organizationId={organizationId} />}
+        </>}
       </>}
     </section>
     {accessModal && current?.id === 'users' && <div className="modal-backdrop"><form className="detail-modal form-modal small-modal" onSubmit={createAccessRequest}>

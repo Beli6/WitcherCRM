@@ -517,6 +517,43 @@ begin
     new_json
   );
 
+  if org_id is not null then
+    insert into public.system_execution_events (
+      organization_id, actor_id, actor_name, actor_email, category,
+      action, resource_type, resource_id, old_values, new_values,
+      metadata, source, result
+    )
+    select
+      org_id,
+      case when exists (select 1 from public.profiles where id = auth.uid()) then auth.uid() else null end,
+      coalesce(p.full_name, ''),
+      coalesce(p.email, ''),
+      public.classify_system_action(lower(tg_op), tg_table_name, old_json, new_json),
+      lower(tg_op),
+      tg_table_name,
+      record_id,
+      old_json,
+      new_json,
+      jsonb_build_object('database_event', true, 'operation', lower(tg_op)),
+      'database',
+      'success'
+    from public.profiles p
+    where p.id = auth.uid();
+
+    if auth.uid() is null then
+      insert into public.system_execution_events (
+        organization_id, actor_id, actor_name, actor_email, category,
+        action, resource_type, resource_id, old_values, new_values,
+        metadata, source, result
+      ) values (
+        org_id, null, 'Sistema', '', public.classify_system_action(lower(tg_op), tg_table_name, old_json, new_json),
+        lower(tg_op), tg_table_name, record_id, old_json, new_json,
+        jsonb_build_object('database_event', true, 'operation', lower(tg_op)),
+        'database', 'success'
+      );
+    end if;
+  end if;
+
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;

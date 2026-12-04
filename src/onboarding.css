@@ -46,6 +46,32 @@
   object-fit: cover;
 }
 
+.user-avatar-field input {
+  padding: 8px !important;
+}
+
+.user-avatar-field small {
+  color: #898393;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.user-avatar-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #aaa4b3;
+  font-size: 10px;
+}
+
+.user-avatar-preview img {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(168, 85, 247, .28);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .table-user-name {
   display: flex;
   align-items: center;
@@ -147,6 +173,32 @@
   color: #fca5a5;
 }
 
+.onboarding-profile-form {
+  display: grid;
+  gap: 11px;
+  margin-top: 12px;
+}
+
+.onboarding-profile-form label {
+  display: grid;
+  gap: 6px;
+  color: #c5bdce;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.onboarding-profile-form input,
+.onboarding-profile-form select {
+  width: 100%;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 9px;
+  background: #100d16;
+  color: #f3f0fa;
+  font: inherit;
+}
+
 .onboarding-guide-actions {
   display: flex;
   justify-content: flex-end;
@@ -181,10 +233,100 @@
   line-height: 1.5;
 }
 
+.property-media-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.property-media-selected {
+  margin-top: 10px;
+  color: #c5bdce;
+  font-size: 10px;
+}
+
+.property-media-selected ul {
+  max-height: 90px;
+  overflow: auto;
+  margin: 5px 0 8px;
+  padding-left: 18px;
+  color: #aaa4b3;
+}
+
+.property-media-selected li {
+  overflow-wrap: anywhere;
+  padding: 2px 0;
+}
+
+.property-media-pending .property-media-config-note {
+  color: #fbbf24;
+}
+
+.deal-task-create {
+  height: 34px;
+  margin-top: 10px;
+  font-size: 10px;
+}
+
+.task-modal-backdrop {
+  z-index: 110;
+}
+
+.deal-task-modal {
+  width: min(560px, 100%);
+}
+
+.deal-task-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.deal-task-fields label {
+  display: grid;
+  gap: 6px;
+  color: #aaa4b3;
+  font-size: 10px;
+}
+
+.deal-task-fields input:not([type="checkbox"]),
+.deal-task-fields select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 9px;
+  background: #100d16;
+  color: #f3f0fa;
+  font: inherit;
+}
+
+.deal-task-fields .deal-task-completed {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+}
+
+.deal-task-completed input {
+  width: 15px;
+  height: 15px;
+  accent-color: #a855f7;
+}
+
 @media (max-width: 620px) {
   .onboarding-guide {
     top: 72px;
     right: 12px;
+  }
+
+  .deal-task-fields {
+    grid-template-columns: 1fr;
   }
 
   .auth-session-control {

@@ -51,11 +51,30 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       setSession(data.session)
       setLoading(false)
     })
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((eventName, nextSession) => {
       setSession(nextSession)
       setProfile(null)
       setLoading(false)
       setLoginError('')
+      if (eventName === 'SIGNED_IN') {
+        void client.rpc('record_system_event', {
+          action_value: 'authentication_signed_in',
+          resource_type_value: 'authentication',
+          old_values_value: {},
+          new_values_value: { provider: nextSession?.user.app_metadata.provider || 'unknown' },
+          metadata_value: { email: nextSession?.user.email || '' },
+          source_value: 'auth',
+        })
+      } else if (eventName === 'SIGNED_OUT') {
+        void client.rpc('record_system_event', {
+          action_value: 'authentication_signed_out',
+          resource_type_value: 'authentication',
+          old_values_value: {},
+          new_values_value: {},
+          metadata_value: {},
+          source_value: 'auth',
+        })
+      }
     })
     return () => {
       active = false
@@ -99,10 +118,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }, [client, profile?.avatar_path])
 
   if (!client) {
-    return <>
-      <div className="connection-warning">Modo local: configure Supabase para habilitar autenticação, banco compartilhado e permissões seguras.</div>
-      {children}
-    </>
+    return <div className="auth-screen" role="alert"><div className="auth-card">
+      <p className="eyebrow">Configuração necessária</p><h1>Acesso indisponível</h1>
+      <p className="auth-subtitle">Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para habilitar o login e acessar o Witcher CRM.</p>
+    </div></div>
   }
 
   const signIn = async (event: FormEvent) => {
@@ -111,6 +130,14 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     setLoginError('')
     const { error } = await client.auth.signInWithPassword({ email, password })
     if (error) setLoginError(error.message)
+    else void client.rpc('record_system_event', {
+      action_value: 'login',
+      resource_type_value: 'authentication',
+      old_values_value: {},
+      new_values_value: { method: 'email_password' },
+      metadata_value: { email: email.trim().toLowerCase() },
+      source_value: 'app',
+    })
     setWorking(false)
   }
 
@@ -235,6 +262,14 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }
 
   const signOut = async () => {
+    await client!.rpc('record_system_event', {
+      action_value: 'logout',
+      resource_type_value: 'authentication',
+      old_values_value: {},
+      new_values_value: {},
+      metadata_value: {},
+      source_value: 'app',
+    })
     const { error } = await client!.auth.signOut()
     if (error) setLoginError(error.message)
   }
@@ -300,18 +335,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     role: profile.role,
     avatarUrl,
     chooseAvatar: () => avatarInputRef.current?.click(),
+    signOut,
   }}>
     {profile.role !== 'ceo' && profile.role !== 'admin' && <div className="permission-banner">Acesso autenticado como {profile.role}. O banco valida as permissões em cada operação.</div>}
     {children}
-    <div className="auth-session-control">
-      <label className="auth-avatar-picker" title="Alterar foto de perfil">
-        {avatarUrl ? <img src={avatarUrl} alt="Foto de perfil" /> : <span>{profile.full_name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase() || 'U'}</span>}
-        <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={uploadAvatar} disabled={avatarUploading} />
-      </label>
-      <span>{profile.full_name || session.user.email} · {profile.role}</span>
-      <button onClick={signOut}>Sair</button>
-      {avatarUploading && <small>Enviando foto…</small>}
-      {loginError && <span className="auth-profile-error" role="alert">{loginError}</span>}
-    </div>
+    <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={uploadAvatar} disabled={avatarUploading} style={{ display: 'none' }} />
   </AuthProfileContext.Provider>
 }

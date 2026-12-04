@@ -6,6 +6,7 @@ export type AuthProfileSummary = {
   role: string
   avatarUrl: string
   chooseAvatar: () => void
+  signOut: () => Promise<void>
 }
 
 export const AuthProfileContext = createContext<AuthProfileSummary | null>(null)
